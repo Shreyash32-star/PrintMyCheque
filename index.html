@@ -37,18 +37,33 @@ button{border:1px solid var(--blue);border-radius:6px;background:var(--blue);col
 button:hover{filter:brightness(.87)}
 :focus-visible{outline:3px solid #936229;outline-offset:2px}
 #status{min-height:22px;margin-top:12px;font-size:13px}
-.slip{--accent:#205376;position:relative;isolation:isolate;aspect-ratio:202/78;background:linear-gradient(125deg,#fffdf5,#e9eff4);border:1px solid #aebac2;border-top:3px solid var(--accent);border-radius:7px;container-type:inline-size;overflow:hidden}
-.slip.is-sample::before{content:"SAMPLE";position:absolute;inset:30% 0 auto;text-align:center;color:#142e4c12;font:bold 17cqw Georgia,serif;transform:rotate(-12deg);z-index:-1}
-.bank{position:absolute;left:4%;top:5%;font-size:clamp(9px,3cqw,19px);font-weight:750;color:var(--accent)}
-.caption{position:absolute;font-size:clamp(6px,1.7cqw,11px);font-weight:750;color:#465d71}
-.pay-label{left:3%;top:29%}.words-label{left:3%;top:40%}
-.slip .placed{position:absolute;font-size:2cqw;line-height:1.22;overflow-wrap:anywhere}
+/* The paper artwork stays separate from the black payment fields. */
+.slip{--accent:#205376;--preview-ink-size:1.57cqw;position:relative;isolation:isolate;aspect-ratio:202/78;background:#fffef9;border:1px solid #b6c0c6;border-radius:5px;container-type:inline-size;overflow:hidden}
+.leaf-art{position:absolute;inset:0;z-index:-1;opacity:.40;color:#25485e;background:
+  repeating-radial-gradient(ellipse at 85% 78%,transparent 0 4px,color-mix(in srgb,var(--accent) 15%,transparent) 5px,transparent 6px 9px),
+  linear-gradient(110deg,#fffdf4 10%,color-mix(in srgb,var(--accent) 16%,#fcfbf6) 63%,#fffaf0);
+  border-top:4px solid var(--accent)}
+.is-sample .leaf-art{opacity:.90}
+.slip.is-sample::after{content:"SAMPLE";position:absolute;inset:31% 0 auto;text-align:center;color:#23445b35;font:bold 14cqw Georgia,serif;transform:rotate(-12deg);pointer-events:none}
+.bank-heading{position:absolute;left:3.5%;top:6%;display:flex;align-items:center;gap:1.4cqw;color:var(--accent)}
+.bank-emblem{width:5.5cqw;height:5.5cqw;display:grid;place-items:center;border:1px solid currentColor;border-radius:50%;font:700 3cqw Georgia,serif}
+.bank{display:block;font:800 3.2cqw/1.1 system-ui,sans-serif}
+.leaf-subtitle{display:block;font:650 1.35cqw/1.35 system-ui,sans-serif;letter-spacing:.035em}
+.caption{position:absolute;font-size:1.75cqw;font-weight:750}
+.pay-label{left:3.5%;top:27.5%}.words-label{left:3.5%;top:38.5%}
+.order-label{right:3.5%;top:25.5%;font-size:1.35cqw}
+.account-box{position:absolute;top:59%;left:3.5%;border:1px solid currentColor;padding:.35cqw 1cqw;font:650 1.55cqw/1.1 system-ui,sans-serif}
+.signature-line{position:absolute;right:4%;bottom:17%;width:23%;border-top:1px solid currentColor;text-align:right;padding-top:.6cqw;font:600 1.5cqw/1 system-ui,sans-serif}
+.clear-band{position:absolute;bottom:0;left:0;right:0;height:12%;background:#fffef9;border-top:1px solid #aebbc5}
+.sample-label{position:absolute;left:4%;bottom:2%;z-index:2;font:800 1.7cqw/1 system-ui,sans-serif;letter-spacing:.055em;color:#374853}
+.slip .placed{position:absolute;color:#000;font-size:var(--preview-ink-size);line-height:1.22;overflow-wrap:anywhere}
+.slip .placed.is-placeholder{color:#5d6c76}
 .slip .pay,.slip .words{border-bottom:1px solid #a5b1b9}
 .slip .figure{border:1px solid #a5b1b9;text-align:right;font-weight:700}
+.slip .figure::before{content:"₹";float:left;padding-left:.4cqw;color:#647785}
 .date-boxes{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));text-align:center;font-variant-numeric:tabular-nums}
 .slip .date-boxes{border:1px solid #a5b1b9}
 .slip .date-boxes span+span{border-left:1px solid #a5b1b9}
-.sample-label{left:4%;bottom:6%}
 .note,details p{font-size:13px;margin-top:12px}
 details{border-top:1px solid var(--line);padding-top:12px;margin-top:17px}
 summary{cursor:pointer;font-weight:650}
@@ -103,7 +118,7 @@ dialog::backdrop{background:#102a46aa}
 <p class="note">Prints only the date, payee and amount fields on your cheque leaf.</p>
 <details>
 <summary>Print alignment</summary>
-<p>Measure your cheque and adjust each field from the top-left corner. Print on plain paper at 100% scale with headers and footers off, then hold the printout against your cheque.</p>
+<p>The starting size is 202 × 78 mm. Measure your cheque and adjust each field from the top-left corner. Print on plain paper at 100% scale with headers and footers off, then hold the printout against your cheque.</p>
 <div class="measure">
 <label>Cheque width (mm)<input id="width" type="number" min="150" max="230" step="0.5"></label>
 <label>Cheque height (mm)<input id="height" type="number" min="65" max="110" step="0.5"></label>
@@ -123,15 +138,21 @@ dialog::backdrop{background:#102a46aa}
 </main>
 <dialog id="samples" aria-labelledby="samples-heading">
 <div class="dialog-head"><h2 id="samples-heading">Bank cheque samples</h2><button id="close-samples" type="button" class="secondary">Close</button></div>
-<p>Dummy illustrations with a shared CTS-style starting layout. Select a sample to choose its bank. Check the spacing against your own cheque leaf.</p>
+<p>Illustrated bank specimens with a shared CTS-style layout. Select a bank and check the spacing against your own cheque leaf.</p>
 <div id="gallery" class="gallery"></div>
 </dialog>
 <div id="print-sheet" aria-hidden="true"></div>
 <template id="slip-template">
 <div class="slip">
-<strong class="bank"></strong>
-<span class="caption pay-label">PAY</span><span class="caption words-label">RUPEES</span>
-<span class="caption sample-label">SPECIMEN · NON-NEGOTIABLE</span>
+<div class="leaf-art" aria-hidden="true">
+<div class="bank-heading"><span class="bank-emblem">₹</span><div><strong class="bank"></strong><span class="leaf-subtitle">PAYABLE AT PAR</span></div></div>
+<span class="caption pay-label">Pay</span><span class="caption words-label">Rupees</span>
+<span class="caption order-label">or Order</span>
+<span class="account-box">A/C No. &nbsp; ••••</span>
+<span class="signature-line">Authorised signatory</span>
+<div class="clear-band"></div>
+</div>
+<span class="sample-label">SPECIMEN · NON-NEGOTIABLE</span>
 </div>
 </template>
 <script>
@@ -247,6 +268,7 @@ function drawFields(container, data, layout, printed = false) {
     const element = document.createElement('span');
     element.className = 'placed ' + (key === 'date' ? 'date-boxes' : key);
     if (printed) element.id = 'print-' + key;
+    else if (!data[key]) element.classList.add('is-placeholder');
     const x = layout[key + '-x'];
     const y = layout[key + '-y'];
     const rightEdge = key === 'words' ? Math.min(layout.width - 4, layout['figure-x'] - 2) : layout.width - 4;
@@ -273,6 +295,7 @@ function makeSlip(profile, data, layout, isSample = false) {
   const [name, accent] = banks[profile] || ['General CTS layout', '#205376'];
   slip.querySelector('.bank').textContent = name;
   slip.style.setProperty('--accent', accent);
+  slip.style.setProperty('--preview-ink-size', (9 * 25.4 / 72 / layout.width * 100) + 'cqw');
   slip.style.aspectRatio = layout.width + '/' + layout.height;
   drawFields(slip, data, layout);
   return slip;
