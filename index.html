@@ -38,7 +38,7 @@ button:hover{filter:brightness(.87)}
 :focus-visible{outline:3px solid #936229;outline-offset:2px}
 #status{min-height:22px;margin-top:12px;font-size:13px}
 .slip{--accent:#205376;position:relative;isolation:isolate;aspect-ratio:202/78;background:linear-gradient(125deg,#fffdf5,#e9eff4);border:1px solid #aebac2;border-top:3px solid var(--accent);border-radius:7px;container-type:inline-size;overflow:hidden}
-.slip::before{content:"SAMPLE";position:absolute;inset:30% 0 auto;text-align:center;color:#142e4c12;font:bold 17cqw Georgia,serif;transform:rotate(-12deg);z-index:-1}
+.slip.is-sample::before{content:"SAMPLE";position:absolute;inset:30% 0 auto;text-align:center;color:#142e4c12;font:bold 17cqw Georgia,serif;transform:rotate(-12deg);z-index:-1}
 .bank{position:absolute;left:4%;top:5%;font-size:clamp(9px,3cqw,19px);font-weight:750;color:var(--accent)}
 .caption{position:absolute;font-size:clamp(6px,1.7cqw,11px);font-weight:750;color:#465d71}
 .pay-label{left:3%;top:29%}.words-label{left:3%;top:40%}
@@ -203,7 +203,7 @@ function parseAmount(value) {
   return { rupees, paise };
 }
 const figures = new Intl.NumberFormat('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2});
-const sample = {date:'10122026', pay:'Sample Trading Co.', words:'Twelve Thousand Five Hundred Rupees Only', figure:'12,500.00'};
+const sample = {date:'10122026', pay:'Sample Trading Co.', words:'Twelve Thousand Five Hundred Rupees Only **', figure:'12,500.00'};
 const measurementKeys = Object.keys(defaults);
 let activeBank = bank.value;
 let testing = false;
@@ -237,7 +237,7 @@ function chequeData() {
     date: dateDigits(date.value),
     pay: party.value.trim(),
     words: parsed ? numberWords(parsed.rupees) + ' Rupees' +
-      (parsed.paise ? ' and ' + numberWords(parsed.paise) + ' Paise' : '') + ' Only' : '',
+      (parsed.paise ? ' and ' + numberWords(parsed.paise) + ' Paise' : '') + ' Only **' : '',
     figure: parsed ? figures.format(parsed.rupees + parsed.paise / 100) : ''
   };
 }
@@ -266,8 +266,10 @@ function drawFields(container, data, layout, printed = false) {
     container.append(element);
   }
 }
-function makeSlip(profile, data, layout) {
+function makeSlip(profile, data, layout, isSample = false) {
   const slip = get('slip-template').content.firstElementChild.cloneNode(true);
+  slip.classList.toggle('is-sample', isSample);
+  if (!isSample) slip.querySelector('.sample-label').remove();
   const [name, accent] = banks[profile] || ['General CTS layout', '#205376'];
   slip.querySelector('.bank').textContent = name;
   slip.style.setProperty('--accent', accent);
@@ -362,7 +364,7 @@ for (const [key, [name]] of Object.entries(banks)) {
   button.type = 'button';
   const title = document.createElement('strong');
   title.textContent = name;
-  const image = makeSlip(key, sample, defaults);
+  const image = makeSlip(key, sample, defaults, true);
   image.setAttribute('aria-hidden','true');
   button.append(title, image);
   button.addEventListener('click', () => {
