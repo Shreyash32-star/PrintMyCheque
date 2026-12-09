@@ -12,6 +12,9 @@ body{margin:0;background:var(--cream);color:var(--navy);font:15px/1.5 system-ui,
 header{background:var(--navy);color:var(--paper);border-bottom:3px solid #bc9c66}
 .bar,main{max-width:1240px;margin:auto;padding-inline:clamp(16px,4vw,38px)}
 .bar{min-height:70px;display:flex;align-items:center;gap:12px;font-size:20px;font-weight:650}
+.publisher{margin-left:auto;color:#e9e2d2;font-size:clamp(10px,2.7vw,13px);font-weight:500;text-align:right;white-space:nowrap}
+.publisher a{color:#f4d9a2;font-weight:700;text-underline-offset:3px}
+.publisher a:hover{color:white}
 .mark{border:1px solid #bb9d69;color:#f4d9a2;border-radius:7px;padding:0 10px;font:27px/38px Georgia,serif}
 main{padding-block:38px 56px}
 h1,h2{font-family:Georgia,serif;font-weight:normal;margin:0}
@@ -91,7 +94,7 @@ dialog::backdrop{background:#102a46aa}
 <style id="page-style"></style>
 </head>
 <body>
-<header><div class="bar"><span class="mark" aria-hidden="true">₹</span> PrintMyCheque</div></header>
+<header><div class="bar"><span class="mark" aria-hidden="true">₹</span> PrintMyCheque<span class="publisher">Published by <a href="https://www.instagram.com/shreydecode?gwpx=MWRrdWpqNmI1aGN0MQ%3D%3D&amp;utm_source=qr" target="_blank" rel="noopener noreferrer">@shreydecode</a></span></div></header>
 <main>
 <div class="intro">
 <div><h1>Print a cheque</h1><p>Fill in the payee, amount and date for a preprinted cheque.</p></div>
