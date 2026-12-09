@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en-IN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PrintMyCheque</title>
+<style>
+:root{color-scheme:light;--navy:#102c4b;--blue:#174b72;--cream:#f4efdf;--ink:#18334c;--line:#d9d0bb;--muted:#536577}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+header{background:var(--navy);color:#fff;border-bottom:4px solid #c4a56d}
+.bar{max-width:1136px;margin:auto;padding:20px 28px;display:flex;align-items:center;gap:12px;font-size:19px;font-weight:650}
+.mark{border:1px solid #bcab85;color:#f1d9a7;border-radius:7px;padding:1px 10px;font-family:Georgia,serif;font-size:24px}
+main{max-width:1136px;margin:auto;padding:48px 28px 28px}
+h1{font:normal clamp(40px,6vw,62px)/1 Georgia,serif;letter-spacing:-.045em;margin:0 0 10px}
+h2{font:normal 26px/1.15 Georgia,serif;margin:0}
+p{margin:0;color:var(--muted)}
+.grid{display:grid;grid-template-columns:minmax(290px,385px) minmax(0,1fr);gap:22px;margin-top:30px;align-items:start}
+.panel{min-width:0;background:#fffcf4;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 7px 24px #282a3610}
+.panel h2{background:var(--blue);color:#fff;padding:17px 22px}
+.inner{padding:22px}
+label{display:block;font-weight:650;margin-bottom:7px}
+input{width:100%;height:47px;border:1px solid #adbac1;background:#fff;color:var(--ink);font:inherit;border-radius:6px;padding:0 12px}
+.field{margin-bottom:17px}
+.amount-field{position:relative}.amount-field span{position:absolute;left:13px;top:12px;color:var(--muted)}.amount-field input{padding-left:32px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:21px}
+button{border:1px solid var(--blue);background:var(--blue);color:white;font:inherit;font-weight:650;padding:10px 16px;border-radius:6px;cursor:pointer}
+button.secondary{color:var(--blue);background:transparent}
+button:hover{filter:brightness(.87)}
+:focus-visible{outline:3px solid #9b692a;outline-offset:3px}
+#status{min-height:23px;margin-top:12px;font-size:13px}
+.slip{position:relative;aspect-ratio:180/80;background:repeating-linear-gradient(155deg,#e8eef0,#e8eef0 4px,#edf2f2 4px,#edf2f2 8px);border:1px solid #9dabb3;border-radius:7px;container-type:inline-size;overflow:hidden}
+.slip span{position:absolute;font-size:clamp(8px,2.55cqw,15px)}
+.slip .hint{font-size:clamp(7px,1.9cqw,12px);font-weight:700;letter-spacing:.08em;color:#486177}
+.pay-label{left:4%;top:28%}.words-label{left:4%;top:43%}
+.pay,.words{left:15%;width:80%;overflow-wrap:anywhere;line-height:1.15;border-bottom:1px solid #9dabb3;padding-bottom:2px}
+.pay{top:28%}.words{top:44%}
+.slip .figure{right:5%;top:70%;padding:1% 2%;border:1px solid #9dabb3;background:#f8faf9;font-weight:700}
+.note{font-size:13px;margin-top:15px}
+details{border-top:1px solid var(--line);margin-top:18px;padding-top:12px;font-size:13px}
+summary{cursor:pointer;font-weight:650}
+details p{margin-top:8px}
+#print-sheet{display:none}
+@media(max-width:790px){main{padding-top:32px}.grid{grid-template-columns:1fr}.bar,main{padding-left:18px;padding-right:18px}}
+@page{size:180mm 80mm;margin:0}
+@media print{
+body{margin:0;background:white}
+header,main{display:none}
+body.ready #print-sheet{display:block;position:relative;width:180mm;height:79mm;color:black;font:11pt/1.15 Arial,sans-serif}
+#print-sheet span{position:absolute;overflow-wrap:anywhere}
+#print-pay{top:22mm;left:27mm;width:144mm}
+#print-words{top:35mm;left:27mm;width:144mm}
+#print-figure{top:55mm;right:9mm;font-weight:bold}
+}
+</style>
+<header><div class="bar"><span class="mark" aria-hidden="true">₹</span> PrintMyCheque</div></header>
+<main>
+<h1>Print a cheque</h1>
+<p>Enter the party name and amount to prepare your cheque.</p>
+<div class="grid">
+<section class="panel" aria-labelledby="entry-heading">
+<h2 id="entry-heading">Cheque entry</h2>
+<form class="inner" id="entry">
+<div class="field"><label for="party">Party name</label><input id="party" maxlength="64" required placeholder="Enter payee name" autocomplete="off"></div>
+<div class="field"><label for="amount">Amount</label><div class="amount-field"><span aria-hidden="true">₹</span><input id="amount" required inputmode="decimal" placeholder="0.00" autocomplete="off" maxlength="16"></div></div>
+<div class="actions"><button type="submit">Save cheque</button><button class="secondary" type="button" id="print">Print cheque</button></div>
+<p id="status" role="status">Save to keep this cheque in your browser.</p>
+</form>
+</section>
+<section class="panel" aria-labelledby="preview-heading">
+<h2 id="preview-heading">Cheque preview</h2>
+<div class="inner">
+<div class="slip" aria-label="Cheque preview">
+<span class="hint pay-label">PAY</span><span class="pay" id="preview-pay">Party name</span>
+<span class="hint words-label">RUPEES</span><span class="words" id="preview-words">Amount in words</span>
+<span class="figure" id="preview-figure">₹ 0.00</span>
+</div>
+<p class="note">The printout contains the payee and both amount fields for a preprinted cheque.</p>
+<details><summary>Print alignment</summary><p>This layout uses a 180 × 80 mm sheet. Select 100% scale, turn off headers and footers, and test on plain paper against your cheque before printing. Match the paper size in your printer settings if available.</p></details>
+</div>
+</section>
+</div>
+</main>
+<div id="print-sheet" aria-hidden="true"><span id="print-pay"></span><span id="print-words"></span><span id="print-figure"></span></div>
+<script>
+const get = id => document.getElementById(id);
+const form = get('entry');
+const party = get('party');
+const amount = get('amount');
+const status = get('status');
+const storageKey = 'printmycheque.saved-cheque.v1';
+const small = 'Zero One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve Thirteen Fourteen Fifteen Sixteen Seventeen Eighteen Nineteen'.split(' ');
+const tens = 'Twenty Thirty Forty Fifty Sixty Seventy Eighty Ninety'.split(' ');
+function numberWords(number) {
+  if (number < 20) return small[number];
+  if (number < 100) {
+    return tens[Math.floor(number / 10) - 2] + (number % 10 ? ' ' + small[number % 10] : '');
+  }
+  for (const [unit, name] of [[10000000, 'Crore'], [100000, 'Lakh'], [1000, 'Thousand'], [100, 'Hundred']]) {
+    if (number >= unit) {
+      const remainder = number % unit;
+      return numberWords(Math.floor(number / unit)) + ' ' + name + (remainder ? ' ' + numberWords(remainder) : '');
+    }
+  }
+}
+function parseAmount(value) {
+  const match = /^(\d{1,9}|\d{1,2}(?:,\d{2})*,\d{3})(?:\.(\d{1,2}))?$/.exec(value.trim());
+  if (!match) return null;
+  const rupees = Number(match[1].replaceAll(',', ''));
+  const paise = Number((match[2] || '').padEnd(2, '0'));
+  if (rupees > 999999999 || (!rupees && !paise)) return null;
+  return { rupees, paise };
+}
+const figures = new Intl.NumberFormat('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2});
+function render() {
+  const payee = party.value.trim();
+  const parsed = parseAmount(amount.value);
+  const words = parsed ? numberWords(parsed.rupees) + ' Rupees' +
+    (parsed.paise ? ' and ' + numberWords(parsed.paise) + ' Paise' : '') + ' Only' : '';
+  const figure = parsed ? figures.format(parsed.rupees + parsed.paise / 100) : '';
+  get('preview-pay').textContent = payee || 'Party name';
+  get('preview-words').textContent = words || 'Amount in words';
+  get('preview-figure').textContent = '₹ ' + (figure || '0.00');
+  get('print-pay').textContent = payee;
+  get('print-words').textContent = words;
+  get('print-figure').textContent = figure + '/-';
+  document.body.classList.toggle('ready', Boolean(payee && parsed));
+}
+function validate() {
+  party.setCustomValidity(party.value.trim() ? '' : 'Enter the party name.');
+  amount.setCustomValidity(parseAmount(amount.value) ? '' : 'Enter a positive amount with up to nine rupee digits and two decimal places.');
+  return form.reportValidity();
+}
+try {
+  const saved = JSON.parse(localStorage.getItem(storageKey));
+  if (typeof saved?.party === 'string' && typeof saved?.amount === 'string') {
+    party.value = saved.party;
+    amount.value = saved.amount;
+    status.textContent = 'Saved cheque restored from this browser.';
+  }
+} catch {
+  status.textContent = 'Saved cheque could not be restored.';
+}
+render();
+form.addEventListener('input', event => {
+  event.target.setCustomValidity('');
+  status.textContent = 'Unsaved changes';
+  render();
+});
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  if (!validate()) return;
+  try {
+    localStorage.setItem(storageKey, JSON.stringify({party:party.value.trim(), amount:amount.value.trim()}));
+    status.textContent = 'Cheque saved on this browser.';
+  } catch {
+    status.textContent = 'Browser storage is unavailable. You can still print.';
+  }
+});
+get('print').addEventListener('click', () => {
+  if (validate()) {
+    render();
+    window.print();
+  }
+});
+window.addEventListener('beforeprint', render);
+</script>
+</html>
